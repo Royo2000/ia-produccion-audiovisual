@@ -140,3 +140,4 @@ footer{color:var(--grey-text);display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;justi
 @media print{#sidebar,#site-header,#progress-bar,#cursor-glow,.sync,.copy,.cta,#sidebar-toggle{display:none!important}#layout{display:block}section.pend{opacity:1;transform:none}}
 p{margin-bottom:1rem}ul,ol{margin:0 0 1rem 1.5rem}.sb-items ul,.refs{margin-left:0}.aside>:last-child,.quote>:last-child,.warn p,footer p,.pdf p,#creditos p{margin-bottom:0}.cam .verdict{margin-bottom:1rem}html{scroll-padding-top:104px}
 @media(max-width:640px){.header-logo{min-width:0;flex-shrink:1}.header-title-block .ht{font-size:.8rem;line-height:1.3}.header-links{flex-shrink:0}#sidebar-toggle{padding:.55rem .9rem;font-size:.9rem}}
+.warn+.aside,.pdf+.warn{margin-top:1.4rem}
