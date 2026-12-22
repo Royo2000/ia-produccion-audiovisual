@@ -2,13 +2,29 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 // los videos cargan al pulsarlos, para que la página abra rápido
 function load(b,mute){const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&enablejsapi=1&rel=0&playsinline=1${mute?'&mute=1':''}`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=b.getAttribute('aria-label').replace('Reproducir: ','').replace('Reproducir ','');b.replaceWith(f);return f}
 const cmd=(f,func,args=[])=>f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');
-document.addEventListener('click',e=>{const y=e.target.closest('.yt'),z=e.target.closest('.z');if(y)load(y).focus();if(z){const i=$('img',z);$('#lb img').src=i.src;$('#lb img').alt=i.alt;$('#lb').showModal()}});
-$('#lb').onclick=()=>$('#lb').close();
+document.addEventListener('click',e=>{const y=e.target.closest('.yt'),z=e.target.closest('.z');if(y)load(y).focus();if(z)soul(z)});
+// al ampliar una imagen sube el "alma", con su sonido
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,lb=$('#lb-overlay');let back,snd;
+function soul(z){const i=$('img',z),r=z.getBoundingClientRect(),open=()=>{$('#lb-img').src=i.src;$('#lb-img').alt=i.alt;lb.classList.add('open');$('#lb-close').focus()};back=z;if(still)return open();
+  const s=Math.min(r.width,r.height)*.55,d=document.createElement('div');d.className='lb-soul';d.style.cssText=`width:${s}px;height:${s}px;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px`;document.body.append(d);setTimeout(()=>d.remove(),800);
+  snd=snd||new Audio('media/sfx-alma.m4a');snd.volume=.45;snd.currentTime=0;snd.play().catch(()=>{});setTimeout(open,220)}
+const shut=()=>{lb.classList.remove('open');if(back)back.focus({preventScroll:true});back=null};lb.onclick=e=>{if(e.target.id!=='lb-img')shut()};
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')shut();if(e.key==='Tab')e.preventDefault()});
 $$('[data-sync]').forEach(r=>{const b=document.createElement('button');b.className='sync';b.textContent='Comparar al mismo tiempo';r.append(b);b.onclick=()=>{const w=$$('.yt',r);w.forEach(x=>load(x,true));$$('iframe',r).forEach(f=>{cmd(f,'mute');cmd(f,'seekTo',[0,true]);cmd(f,'playVideo')});b.textContent='Reiniciar los videos'}});
 $$('.prompt').forEach(d=>{const p=$('pre',d),b=document.createElement('button');b.className='copy';b.textContent='Copiar prompt';d.append(b);b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copiado'}catch{getSelection().selectAllChildren(p);b.textContent='Texto seleccionado: usa Ctrl+C'}setTimeout(()=>b.textContent='Copiar prompt',2500)}});
 // equivalente en dólares con el tipo de cambio del día; sin conexión, solo pesos
 fetch('https://api.frankfurter.dev/v1/latest?base=MXN&symbols=USD').then(r=>r.json()).then(d=>$$('.usd[data-min]').forEach(s=>{if(!+s.dataset.min)return;const f=n=>'$'+Math.round(n*d.rates.USD).toLocaleString('en-US');s.textContent=`(${f(s.dataset.min)}–${f(s.dataset.max)} USD hoy)`})).catch(()=>{});
-// índice
-const A=$$('#toc a'),T=A.map(a=>$(a.getAttribute('href'))),D=$('#toc details'),m=matchMedia('(max-width:960px)');if(m.matches)D.open=false;m.onchange=()=>D.open=!m.matches;
-let last;function spy(){let k=-1;T.forEach((t,i)=>{if(t.getBoundingClientRect().top<innerHeight*.35)k=i});if(k===last)return;last=k;A.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));if(k>=0&&!m.matches){const n=$('#toc'),r=A[k].getBoundingClientRect();if(r.top<20||r.bottom>innerHeight-20)n.scrollTop+=r.top-innerHeight/2}}
-addEventListener('scroll',spy,{passive:true});spy();A.forEach(a=>a.addEventListener('click',()=>{if(m.matches)D.open=false}));
+// índice y barra de avance
+const bar=$('#sidebar'),tg=$('#sidebar-toggle'),A=$$('#sidebar a'),T=A.map(a=>$(a.getAttribute('href'))),small=matchMedia('(max-width:920px)');let last;
+const menu=o=>{bar.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);tg.textContent=o?'Cerrar':'Índice'};tg.onclick=()=>menu(!bar.classList.contains('open'));A.forEach(a=>a.addEventListener('click',()=>menu(false)));$('#main-wrapper').addEventListener('click',()=>menu(false));
+function spy(){const d=document.documentElement;$('#progress-bar').style.width=d.scrollTop/(d.scrollHeight-d.clientHeight)*100+'%';let k=-1;T.forEach((t,i)=>{if(t.getBoundingClientRect().top<innerHeight*.4)k=i});if(k===last)return;last=k;
+  A.forEach((a,i)=>{a.classList.toggle('active',i===k);i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});if(k<0)return;const g=A[k].closest('details');if(g&&!g.open)g.open=true;
+  const r=A[k].getBoundingClientRect(),q=bar.getBoundingClientRect();if(r.top<q.top+20||r.bottom>q.bottom-20)bar.scrollTop+=r.top-q.top-q.height/2}
+addEventListener('scroll',spy,{passive:true});spy();
+// las secciones aparecen al llegar; si algo falla, el texto siempre queda visible
+if(!still&&!location.hash&&'IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');x.target.classList.remove('pend');io.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});$$('main section').forEach(s=>{if(s.getBoundingClientRect().top>innerHeight){s.classList.add('pend');io.observe(s)}})}
+// puntero de luz
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){const g=$('#cursor-glow');let x=0,y=0,gx=0,gy=0,run=false;
+  const dark='#sidebar,.hoy,.prompt,#creditos,.pdf,.ref-hoy,#lb-overlay,.made>div:first-child';
+  function go(){gx+=(x-gx)*(still?1:.2);gy+=(y-gy)*(still?1:.2);g.style.transform=`translate(${gx}px,${gy}px)`;if(Math.abs(x-gx)+Math.abs(y-gy)>.3)requestAnimationFrame(go);else run=false}
+  addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;const t=e.target;if(t.closest){g.className=(t.closest(dark)&&!t.closest('.hoy .tw')?'mode-dark':'mode-light')+(t.closest('a,button,summary')?' hot':'')}g.style.opacity=1;if(!run){run=true;requestAnimationFrame(go)}},{passive:true});document.documentElement.addEventListener('mouseleave',()=>g.style.opacity=0)}
