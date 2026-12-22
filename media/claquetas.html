@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claquetas – Entre Sombras</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --accent: #e8c84a;
+    --mid: #1a1a1a;
+  }
+
+  body {
+    background: #2a2a2a;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  /* ── LANDSCAPE LETTER: 279.4mm × 215.9mm ── */
+  .page {
+    width: 279.4mm;
+    height: 215.9mm;
+    margin: 0 auto 12mm;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* ── CLAPPER STRIPE TOP ── */
+  .clapper-top {
+    width: 100%;
+    height: 18mm;
+    position: relative;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .stripes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -52deg,
+      #0a0a0a 0px, #0a0a0a 14px,
+      #f5f5f0 14px, #f5f5f0 28px
+    );
+  }
+
+  .clapper-label {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8mm;
+  }
+
+  .clapper-label span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24pt;
+    letter-spacing: 5px;
+    color: var(--accent);
+    mix-blend-mode: difference;
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+  }
+
+  /* ── BODY ── */
+  .body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL (proyecto + escena + meta) ── */
+  .left-panel {
+    width: 72mm;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 4px solid var(--accent);
+  }
+
+  .project-block {
+    padding: 4mm 5mm 3mm;
+    border-bottom: 2px solid #2a2a2a;
+  }
+
+  .proj-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6.5pt;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+  }
+
+  .proj-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26pt;
+    color: var(--accent);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-top: 0.5mm;
+  }
+
+  .scene-block {
+    padding: 3.5mm 5mm;
+    background: var(--accent);
+    border-bottom: 2px solid #0a0a0a;
+  }
+
+  .scene-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20pt;
+    color: var(--black);
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .scene-desc {
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 1mm;
+    line-height: 1.3;
+  }
+
+  /* ── META FIELDS (FPS, Fecha, Rollo) in left panel ── */
+  .meta-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meta-field {
+    flex: 1;
+    padding: 2.5mm 5mm;
+    border-bottom: 1px solid #2a2a2a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1mm;
+  }
+  .meta-field:last-child { border-bottom: none; }
+
+  .meta-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6pt;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+  }
+
+  .meta-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid #444;
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 1px;
+    width: 100%;
+    outline: none;
+    padding: 1mm 0;
+    caret-color: var(--accent);
+  }
+  .meta-input::placeholder { color: #3a3a3a; font-size: 9pt; }
+  .meta-input:focus { border-bottom-color: var(--accent); }
+
+  /* ── DIR / DOP ── */
+  .dop-block {
+    padding: 3mm 5mm;
+    border-top: 2px solid #222;
+  }
+
+  .dop-name {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 10pt;
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP: PLANO + TOMA big boxes ── */
+  .big-row {
+    display: flex;
+    height: 90mm;
+    border-bottom: 3px solid var(--black);
+  }
+
+  .big-cell {
+    flex: 1;
+    border-right: 3px solid var(--black);
+    display: flex;
+    flex-direction: column;
+    padding: 4mm 5mm;
+  }
+  .big-cell:last-child { border-right: none; }
+
+  .big-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #777;
+    margin-bottom: 2mm;
+  }
+
+  .big-input {
+    flex: 1;
+    border: 2.5px solid var(--black);
+    border-radius: 4px;
+    background: #fafaf8;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72pt;
+    color: var(--black);
+    text-align: center;
+    width: 100%;
+    outline: none;
+    caret-color: var(--accent);
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1;
+    padding: 2mm;
+  }
+  .big-input::placeholder {
+    color: #e0e0d8;
+    font-size: 72pt;
+  }
+  .big-input:focus {
+    border-color: var(--accent);
+    background: #fffef5;
+    box-shadow: 0 0 0 3px rgba(232,200,74,0.15);
+  }
+
+  /* ── BOTTOM: AUDIO + NOTAS ── */
+  .bottom-row {
+    display: flex;
+    flex: 1;
+  }
+
+  /* AUDIO */
+  .audio-cell {
+    width: 62mm;
+    border-right: 3px solid var(--black);
+    padding: 4mm 5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+    flex-shrink: 0;
+  }
+
+  .section-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #666;
+  }
+
+  .audio-btns {
+    display: flex;
+    gap: 5mm;
+    align-items: center;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .audio-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2mm;
+    cursor: pointer;
+  }
+
+  .circle-outer {
+    width: 18mm;
+    height: 18mm;
+    border-radius: 50%;
+    border: 3px solid var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+    cursor: pointer;
+  }
+
+  .circle-outer.active-si {
+    background: #1a6e1a;
+    border-color: #1a6e1a;
+  }
+  .circle-outer.active-no {
+    background: #8b1a1a;
+    border-color: #8b1a1a;
+  }
+
+  .circle-lbl {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18pt;
+    color: var(--black);
+    letter-spacing: 2px;
+    transition: color 0.15s;
+  }
+  .circle-outer.active-si + .circle-lbl,
+  .circle-outer.active-no + .circle-lbl {
+    color: var(--black);
+  }
+  .circle-outer.active-si .tick,
+  .circle-outer.active-no .tick {
+    display: block;
+  }
+
+  .tick {
+    display: none;
+    font-size: 20pt;
+    color: white;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+  }
+
+  /* NOTAS */
+  .notes-cell {
+    flex: 1;
+    border-right: 3px solid var(--black);
+    padding: 4mm 5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+  }
+
+  .note-tags {
+    display: flex;
+    gap: 3mm;
+    flex-wrap: wrap;
+  }
+
+  .note-tag {
+    border: 2.5px solid var(--black);
+    border-radius: 30px;
+    padding: 1.5mm 5mm;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 9.5pt;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+
+  .note-tag.active-buena  { background: #1a6e1a; color: white; border-color: #1a6e1a; }
+  .note-tag.active-mala   { background: #8b1a1a; color: white; border-color: #8b1a1a; }
+  .note-tag.active-sig    { background: #1a3e8b; color: white; border-color: #1a3e8b; }
+
+  .notes-textarea {
+    flex: 1;
+    border: 1.5px solid #ccc;
+    border-radius: 4px;
+    resize: none;
+    font-family: 'Barlow', sans-serif;
+    font-size: 10pt;
+    color: var(--black);
+    padding: 2mm 3mm;
+    outline: none;
+    background: #fafaf8;
+    transition: border-color 0.15s;
+  }
+  .notes-textarea::placeholder { color: #bbb; }
+  .notes-textarea:focus { border-color: var(--accent); }
+
+  /* PLANOS REF */
+  .planos-cell {
+    width: 30mm;
+    padding: 4mm 4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    background: #f0f0ea;
+    flex-shrink: 0;
+  }
+
+  .planos-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #888;
+  }
+
+  .planos-list {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8pt;
+    color: #555;
+    line-height: 2;
+    flex: 1;
+  }
+
+  .clap-btn {
+    margin-top: auto;
+    width: 100%;
+    background: var(--black);
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    padding: 2mm 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11pt;
+    letter-spacing: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2mm;
+    transition: background 0.12s, color 0.12s, transform 0.08s;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .clap-btn:hover  { background: var(--accent); color: var(--black); }
+  .clap-btn:active { transform: scale(0.94); }
+  .clap-btn.fired  { background: var(--accent); color: var(--black); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--black);
+    padding: 1.5mm 6mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .footer span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6pt;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .dot-acc {
+    width: 3.5mm;
+    height: 3.5mm;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    @page { size: letter landscape; margin: 0; }
+    body { background: white; }
+    .page { margin: 0; page-break-after: always; }
+    .big-input:focus, .notes-textarea:focus, .meta-input:focus {
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ ESCENA 1 ═══════════════════════════════ -->
+<div class="page" id="e1">
+  <div class="clapper-top">
+    <div class="stripes"></div>
+    <div class="clapper-label">
+      <span>ENTRE SOMBRAS</span>
+      <span>✦ &nbsp; C L A Q U E T A &nbsp; ✦</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="project-block">
+        <div class="proj-label">Proyecto</div>
+        <div class="proj-name">ENTRE<br>SOMBRAS</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-num">ESCENA 1</div>
+        <div class="scene-desc">INT. HABITACIÓN<br>Despertar / Frustración</div>
+      </div>
+      <div class="meta-stack">
+        <div class="meta-field">
+          <div class="meta-lbl">FPS</div>
+          <input class="meta-input" type="text" placeholder="24" maxlength="6">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Fecha</div>
+          <input class="meta-input" type="text" placeholder="DD / MM / AAAA" maxlength="14">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Rollo / Card</div>
+          <input class="meta-input" type="text" placeholder="A1" maxlength="8">
+        </div>
+      </div>
+      <div class="dop-block">
+        <div class="meta-lbl" style="color:#555;">Director / DOP</div>
+        <div class="dop-name">Rodrigo Vega Izcoa</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="big-row">
+        <div class="big-cell">
+          <div class="big-lbl">PLANO #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+        <div class="big-cell">
+          <div class="big-lbl">TOMA #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="audio-cell">
+          <div class="section-lbl">Audio</div>
+          <div class="audio-btns">
+            <div class="audio-btn" onclick="toggleAudio(this,'si','e1')">
+              <div class="circle-outer" id="e1-si"><span class="tick">✓</span></div>
+              <div class="circle-lbl">SÍ</div>
+            </div>
+            <div class="audio-btn" onclick="toggleAudio(this,'no','e1')">
+              <div class="circle-outer" id="e1-no"><span class="tick">✗</span></div>
+              <div class="circle-lbl">NO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-cell">
+          <div class="section-lbl">Notas de Toma</div>
+          <div class="note-tags">
+            <div class="note-tag" onclick="toggleNote(this,'buena','e1')">✓ BUENA</div>
+            <div class="note-tag" onclick="toggleNote(this,'mala','e1')">✗ MALA</div>
+            <div class="note-tag" onclick="toggleNote(this,'sig','e1')">→ SIGUIENTE</div>
+          </div>
+          <textarea class="notes-textarea" placeholder="Observaciones adicionales…"></textarea>
+        </div>
+
+        <div class="planos-cell">
+          <div class="planos-lbl">Planos guion</div>
+          <div class="planos-list">
+            E1-P1<br>E1-P2<br>E1-P3
+          </div>
+          <button class="clap-btn" onclick="playClap(this)" title="Sonido de claqueta">🎬 CLAP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Entre Sombras · Guion Técnico v1</span>
+    <div class="dot-acc"></div>
+    <span>Escena 1 de 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ESCENA 2 ═══════════════════════════════ -->
+<div class="page" id="e2">
+  <div class="clapper-top">
+    <div class="stripes"></div>
+    <div class="clapper-label">
+      <span>ENTRE SOMBRAS</span>
+      <span>✦ &nbsp; C L A Q U E T A &nbsp; ✦</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="project-block">
+        <div class="proj-label">Proyecto</div>
+        <div class="proj-name">ENTRE<br>SOMBRAS</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-num">ESCENA 2</div>
+        <div class="scene-desc">INT. HABITACIÓN<br>Separación del Alma</div>
+      </div>
+      <div class="meta-stack">
+        <div class="meta-field">
+          <div class="meta-lbl">FPS</div>
+          <input class="meta-input" type="text" placeholder="24" maxlength="6">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Fecha</div>
+          <input class="meta-input" type="text" placeholder="DD / MM / AAAA" maxlength="14">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Rollo / Card</div>
+          <input class="meta-input" type="text" placeholder="A1" maxlength="8">
+        </div>
+      </div>
+      <div class="dop-block">
+        <div class="meta-lbl" style="color:#555;">Director / DOP</div>
+        <div class="dop-name">Rodrigo Vega Izcoa</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="big-row">
+        <div class="big-cell">
+          <div class="big-lbl">PLANO #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+        <div class="big-cell">
+          <div class="big-lbl">TOMA #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="audio-cell">
+          <div class="section-lbl">Audio</div>
+          <div class="audio-btns">
+            <div class="audio-btn" onclick="toggleAudio(this,'si','e2')">
+              <div class="circle-outer" id="e2-si"><span class="tick">✓</span></div>
+              <div class="circle-lbl">SÍ</div>
+            </div>
+            <div class="audio-btn" onclick="toggleAudio(this,'no','e2')">
+              <div class="circle-outer" id="e2-no"><span class="tick">✗</span></div>
+              <div class="circle-lbl">NO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-cell">
+          <div class="section-lbl">Notas de Toma</div>
+          <div class="note-tags">
+            <div class="note-tag" onclick="toggleNote(this,'buena','e2')">✓ BUENA</div>
+            <div class="note-tag" onclick="toggleNote(this,'mala','e2')">✗ MALA</div>
+            <div class="note-tag" onclick="toggleNote(this,'sig','e2')">→ SIGUIENTE</div>
+          </div>
+          <textarea class="notes-textarea" placeholder="Observaciones adicionales…"></textarea>
+        </div>
+
+        <div class="planos-cell">
+          <div class="planos-lbl">Planos guion</div>
+          <div class="planos-list">
+            E2-P1<br>E2-P2<br>E2-P3<br>E2-P4
+          </div>
+          <button class="clap-btn" onclick="playClap(this)" title="Sonido de claqueta">🎬 CLAP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Entre Sombras · Guion Técnico v1</span>
+    <div class="dot-acc"></div>
+    <span>Escena 2 de 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ESCENA 3 ═══════════════════════════════ -->
+<div class="page" id="e3">
+  <div class="clapper-top">
+    <div class="stripes"></div>
+    <div class="clapper-label">
+      <span>ENTRE SOMBRAS</span>
+      <span>✦ &nbsp; C L A Q U E T A &nbsp; ✦</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="project-block">
+        <div class="proj-label">Proyecto</div>
+        <div class="proj-name">ENTRE<br>SOMBRAS</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-num">ESCENA 3</div>
+        <div class="scene-desc">EXT. CIUDAD / CALLES<br>Libertad Nocturna</div>
+      </div>
+      <div class="meta-stack">
+        <div class="meta-field">
+          <div class="meta-lbl">FPS</div>
+          <input class="meta-input" type="text" placeholder="24" maxlength="6">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Fecha</div>
+          <input class="meta-input" type="text" placeholder="DD / MM / AAAA" maxlength="14">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Rollo / Card</div>
+          <input class="meta-input" type="text" placeholder="A1" maxlength="8">
+        </div>
+      </div>
+      <div class="dop-block">
+        <div class="meta-lbl" style="color:#555;">Director / DOP</div>
+        <div class="dop-name">Rodrigo Vega Izcoa</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="big-row">
+        <div class="big-cell">
+          <div class="big-lbl">PLANO #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+        <div class="big-cell">
+          <div class="big-lbl">TOMA #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="audio-cell">
+          <div class="section-lbl">Audio</div>
+          <div class="audio-btns">
+            <div class="audio-btn" onclick="toggleAudio(this,'si','e3')">
+              <div class="circle-outer" id="e3-si"><span class="tick">✓</span></div>
+              <div class="circle-lbl">SÍ</div>
+            </div>
+            <div class="audio-btn" onclick="toggleAudio(this,'no','e3')">
+              <div class="circle-outer" id="e3-no"><span class="tick">✗</span></div>
+              <div class="circle-lbl">NO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-cell">
+          <div class="section-lbl">Notas de Toma</div>
+          <div class="note-tags">
+            <div class="note-tag" onclick="toggleNote(this,'buena','e3')">✓ BUENA</div>
+            <div class="note-tag" onclick="toggleNote(this,'mala','e3')">✗ MALA</div>
+            <div class="note-tag" onclick="toggleNote(this,'sig','e3')">→ SIGUIENTE</div>
+          </div>
+          <textarea class="notes-textarea" placeholder="Observaciones adicionales…"></textarea>
+        </div>
+
+        <div class="planos-cell">
+          <div class="planos-lbl">Planos guion</div>
+          <div class="planos-list">
+            E3-P1<br>E3-P2<br>E3-P3<br>E3-P4
+          </div>
+          <button class="clap-btn" onclick="playClap(this)" title="Sonido de claqueta">🎬 CLAP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Entre Sombras · Guion Técnico v1</span>
+    <div class="dot-acc"></div>
+    <span>Escena 3 de 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ESCENA 4 ═══════════════════════════════ -->
+<div class="page" id="e4">
+  <div class="clapper-top">
+    <div class="stripes"></div>
+    <div class="clapper-label">
+      <span>ENTRE SOMBRAS</span>
+      <span>✦ &nbsp; C L A Q U E T A &nbsp; ✦</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="project-block">
+        <div class="proj-label">Proyecto</div>
+        <div class="proj-name">ENTRE<br>SOMBRAS</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-num">ESCENA 4</div>
+        <div class="scene-desc">INT. HABITACIÓN<br>Peligro / Sombra</div>
+      </div>
+      <div class="meta-stack">
+        <div class="meta-field">
+          <div class="meta-lbl">FPS</div>
+          <input class="meta-input" type="text" placeholder="24" maxlength="6">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Fecha</div>
+          <input class="meta-input" type="text" placeholder="DD / MM / AAAA" maxlength="14">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Rollo / Card</div>
+          <input class="meta-input" type="text" placeholder="A1" maxlength="8">
+        </div>
+      </div>
+      <div class="dop-block">
+        <div class="meta-lbl" style="color:#555;">Director / DOP</div>
+        <div class="dop-name">Rodrigo Vega Izcoa</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="big-row">
+        <div class="big-cell">
+          <div class="big-lbl">PLANO #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+        <div class="big-cell">
+          <div class="big-lbl">TOMA #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="audio-cell">
+          <div class="section-lbl">Audio</div>
+          <div class="audio-btns">
+            <div class="audio-btn" onclick="toggleAudio(this,'si','e4')">
+              <div class="circle-outer" id="e4-si"><span class="tick">✓</span></div>
+              <div class="circle-lbl">SÍ</div>
+            </div>
+            <div class="audio-btn" onclick="toggleAudio(this,'no','e4')">
+              <div class="circle-outer" id="e4-no"><span class="tick">✗</span></div>
+              <div class="circle-lbl">NO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-cell">
+          <div class="section-lbl">Notas de Toma</div>
+          <div class="note-tags">
+            <div class="note-tag" onclick="toggleNote(this,'buena','e4')">✓ BUENA</div>
+            <div class="note-tag" onclick="toggleNote(this,'mala','e4')">✗ MALA</div>
+            <div class="note-tag" onclick="toggleNote(this,'sig','e4')">→ SIGUIENTE</div>
+          </div>
+          <textarea class="notes-textarea" placeholder="Observaciones adicionales…"></textarea>
+        </div>
+
+        <div class="planos-cell">
+          <div class="planos-lbl">Planos guion</div>
+          <div class="planos-list">
+            E4-P1<br>E4-P2<br>E4-P3
+          </div>
+          <button class="clap-btn" onclick="playClap(this)" title="Sonido de claqueta">🎬 CLAP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Entre Sombras · Guion Técnico v1</span>
+    <div class="dot-acc"></div>
+    <span>Escena 4 de 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ESCENA 5 ═══════════════════════════════ -->
+<div class="page" id="e5">
+  <div class="clapper-top">
+    <div class="stripes"></div>
+    <div class="clapper-label">
+      <span>ENTRE SOMBRAS</span>
+      <span>✦ &nbsp; C L A Q U E T A &nbsp; ✦</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="project-block">
+        <div class="proj-label">Proyecto</div>
+        <div class="proj-name">ENTRE<br>SOMBRAS</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-num">ESCENA 5</div>
+        <div class="scene-desc">EXT. CIUDAD / AMANECER<br>Regreso del Alma</div>
+      </div>
+      <div class="meta-stack">
+        <div class="meta-field">
+          <div class="meta-lbl">FPS</div>
+          <input class="meta-input" type="text" placeholder="24" maxlength="6">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Fecha</div>
+          <input class="meta-input" type="text" placeholder="DD / MM / AAAA" maxlength="14">
+        </div>
+        <div class="meta-field">
+          <div class="meta-lbl">Rollo / Card</div>
+          <input class="meta-input" type="text" placeholder="A1" maxlength="8">
+        </div>
+      </div>
+      <div class="dop-block">
+        <div class="meta-lbl" style="color:#555;">Director / DOP</div>
+        <div class="dop-name">Rodrigo Vega Izcoa</div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="big-row">
+        <div class="big-cell">
+          <div class="big-lbl">PLANO #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+        <div class="big-cell">
+          <div class="big-lbl">TOMA #</div>
+          <input class="big-input" type="text" placeholder="—" maxlength="4">
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="audio-cell">
+          <div class="section-lbl">Audio</div>
+          <div class="audio-btns">
+            <div class="audio-btn" onclick="toggleAudio(this,'si','e5')">
+              <div class="circle-outer" id="e5-si"><span class="tick">✓</span></div>
+              <div class="circle-lbl">SÍ</div>
+            </div>
+            <div class="audio-btn" onclick="toggleAudio(this,'no','e5')">
+              <div class="circle-outer" id="e5-no"><span class="tick">✗</span></div>
+              <div class="circle-lbl">NO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-cell">
+          <div class="section-lbl">Notas de Toma</div>
+          <div class="note-tags">
+            <div class="note-tag" onclick="toggleNote(this,'buena','e5')">✓ BUENA</div>
+            <div class="note-tag" onclick="toggleNote(this,'mala','e5')">✗ MALA</div>
+            <div class="note-tag" onclick="toggleNote(this,'sig','e5')">→ SIGUIENTE</div>
+          </div>
+          <textarea class="notes-textarea" placeholder="Observaciones adicionales…"></textarea>
+        </div>
+
+        <div class="planos-cell">
+          <div class="planos-lbl">Planos guion</div>
+          <div class="planos-list">
+            E5-P1<br>E5-P2<br>E5-P3
+          </div>
+          <button class="clap-btn" onclick="playClap(this)" title="Sonido de claqueta">🎬 CLAP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Entre Sombras · Guion Técnico v1</span>
+    <div class="dot-acc"></div>
+    <span>Escena 5 de 5</span>
+  </div>
+</div>
+
+<script>
+  // ── CLAPPER SOUND (Web Audio API) ──
+  function playClap(btn) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function makeClick(time, freq, dur, gain) {
+      const osc = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = freq;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq * 0.5, time);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.05, time + dur);
+      gainNode.gain.setValueAtTime(gain, time);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + dur);
+    }
+
+    // Sharp clap transient
+    const bufSize = ctx.sampleRate * 0.08;
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.04));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.value = 3800;
+    noiseFilter.Q.value = 0.6;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(1.2, ctx.currentTime);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(ctx.currentTime);
+
+    makeClick(ctx.currentTime, 1800, 0.06, 0.9);
+    makeClick(ctx.currentTime + 0.005, 900, 0.04, 0.5);
+
+    // Visual feedback
+    btn.classList.add('fired');
+    setTimeout(() => btn.classList.remove('fired'), 200);
+  }
+
+  // ── AUDIO TOGGLE ──
+  function toggleAudio(btn, type, scene) {
+    const si = document.getElementById(scene + '-si');
+    const no = document.getElementById(scene + '-no');
+    si.classList.remove('active-si');
+    no.classList.remove('active-no');
+    const circle = btn.querySelector('.circle-outer');
+    if (type === 'si') {
+      if (!circle.classList.contains('active-si')) circle.classList.add('active-si');
+    } else {
+      if (!circle.classList.contains('active-no')) circle.classList.add('active-no');
+    }
+  }
+
+  // ── NOTE TAG TOGGLE ──
+  function toggleNote(el, type, scene) {
+    const parent = el.closest('.note-tags');
+    parent.querySelectorAll('.note-tag').forEach(t => {
+      t.classList.remove('active-buena','active-mala','active-sig');
+    });
+    el.classList.toggle('active-' + type);
+  }
+</script>
+</body>
+</html>
