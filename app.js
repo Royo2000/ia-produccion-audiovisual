@@ -14,10 +14,25 @@ $$('[data-sync]').forEach(r=>{const b=document.createElement('button');b.classNa
 $$('.prompt').forEach(d=>{const p=$('pre',d),b=document.createElement('button');b.className='copy';b.textContent='Copiar prompt';d.append(b);b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copiado'}catch{getSelection().selectAllChildren(p);b.textContent='Texto seleccionado: usa Ctrl+C'}setTimeout(()=>b.textContent='Copiar prompt',2500)}});
 // equivalente en dólares con el tipo de cambio del día; sin conexión, solo pesos
 fetch('https://api.frankfurter.dev/v1/latest?base=MXN&symbols=USD').then(r=>r.json()).then(d=>$$('.usd[data-min]').forEach(s=>{if(!+s.dataset.min)return;const f=n=>'$'+Math.round(n*d.rates.USD).toLocaleString('en-US');s.textContent=`(${f(s.dataset.min)}–${f(s.dataset.max)} USD hoy)`})).catch(()=>{});
+// en celular cada sección se abre y se cierra desde su título; en pantallas grandes todo queda abierto
+const cel=matchMedia('(max-width:760px)');let armado=false;
+const abre=(h,o)=>{h.classList.toggle('abierta',o);$('button',h).setAttribute('aria-expanded',o)};
+function pliega(h,L){if(!L.length)return;const d=document.createElement('div'),b=document.createElement('button');d.className='pliegue';d.id='p-'+h.closest('[id]').id+'-'+$$('.pliegue').length;b.type='button';b.setAttribute('aria-controls',d.id);b.append(...h.childNodes);h.append(b);h.classList.add('plegable');h.after(d);d.append(...L);abre(h,false);
+  b.onclick=()=>{const o=!h.classList.contains('abierta');abre(h,o);if(!o&&cel.matches){const y=h.getBoundingClientRect().top;if(y<70)scrollBy({top:y-72,behavior:'instant'})}spy()}}
+const sigue=h=>{const L=[];for(let n=h.nextSibling;n;n=n.nextSibling)L.push(n);return L};
+function arma(){if(armado||!cel.matches)return;armado=true;
+  $$('#s3-1>div[id]').forEach(d=>{const h=$('h4',d);if(h&&h.parentNode===d)pliega(h,sigue(h))});
+  $$('main>section').forEach(s=>{const h=s.firstElementChild;if(s.id!=='creditos'&&s.id!=='final'&&/^H[23]$/.test(h.tagName))pliega(h,sigue(h))});
+  $$('#s4>h3').forEach(h=>{const L=[];for(let n=h.nextSibling;n&&n.nodeName!=='H3'&&!(n.nodeType===1&&n.matches('.quote:last-child'));n=n.nextSibling)L.push(n);pliega(h,L)})}
+// un enlace a algo que está dentro de una sección cerrada la abre primero
+function revela(id){const t=id&&document.getElementById(id);if(!t||!armado)return t;let n=t.matches('main>section')||t.parentNode.closest('#s3-1')&&t.matches('div')?$(':scope>.pliegue',t)||t:t;for(;n&&n!==document.body;n=n.parentElement)if(n.classList.contains('pliegue'))abre(n.previousElementSibling,true);return t}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)revela(a.hash.slice(1))},true);
+arma();cel.addEventListener('change',()=>{arma();spy()});
+if(location.hash)addEventListener('load',()=>{const t=armado&&revela(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView({behavior:'instant'})});addEventListener('hashchange',()=>revela(location.hash.slice(1)));
 // índice y barra de avance
 const bar=$('#sidebar'),tg=$('#sidebar-toggle'),A=$$('#sidebar a'),T=A.map(a=>$(a.getAttribute('href'))),small=matchMedia('(max-width:920px)');let last;
 const menu=o=>{bar.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);tg.textContent=o?'Cerrar':'Índice'};tg.onclick=()=>menu(!bar.classList.contains('open'));A.forEach(a=>a.addEventListener('click',()=>menu(false)));$('#main-wrapper').addEventListener('click',()=>menu(false));
-function spy(){const d=document.documentElement;$('#progress-bar').style.width=d.scrollTop/(d.scrollHeight-d.clientHeight)*100+'%';let k=-1;T.forEach((t,i)=>{if(t.getBoundingClientRect().top<innerHeight*.4)k=i});if(k===last)return;last=k;
+function spy(){const d=document.documentElement;$('#progress-bar').style.width=d.scrollTop/(d.scrollHeight-d.clientHeight)*100+'%';let k=-1;T.forEach((t,i)=>{if(t.getClientRects().length&&t.getBoundingClientRect().top<innerHeight*.4)k=i});if(k===last)return;last=k;
   A.forEach((a,i)=>{a.classList.toggle('active',i===k);i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});if(k<0)return;const g=A[k].closest('details');if(g&&!g.open)g.open=true;
   const r=A[k].getBoundingClientRect(),q=bar.getBoundingClientRect();if(r.top<q.top+20||r.bottom>q.bottom-20)bar.scrollTop+=r.top-q.top-q.height/2}
 addEventListener('scroll',spy,{passive:true});spy();
