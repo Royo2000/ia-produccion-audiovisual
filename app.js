@@ -21,10 +21,14 @@ function spy(){const d=document.documentElement;$('#progress-bar').style.width=d
   A.forEach((a,i)=>{a.classList.toggle('active',i===k);i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});if(k<0)return;const g=A[k].closest('details');if(g&&!g.open)g.open=true;
   const r=A[k].getBoundingClientRect(),q=bar.getBoundingClientRect();if(r.top<q.top+20||r.bottom>q.bottom-20)bar.scrollTop+=r.top-q.top-q.height/2}
 addEventListener('scroll',spy,{passive:true});spy();
-// las secciones aparecen al llegar; si algo falla, el texto siempre queda visible
-if(!still&&!location.hash&&'IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');x.target.classList.remove('pend');io.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});$$('main section').forEach(s=>{if(s.getBoundingClientRect().top>innerHeight){s.classList.add('pend');io.observe(s)}})}
+// las piezas se levantan en 3D al llegar; el texto siempre está visible
+if(!still&&'IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.remove('cae');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});$$('.row,.compare-grid,.made,.prompts,.snds,.score,.cred,.warn').forEach(s=>{if(s.getBoundingClientRect().top>innerHeight){s.classList.add('cae');io.observe(s)}})}
+// las imágenes, videos y fichas se inclinan hacia el puntero
+if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches){let c=null;const T='.yt,.z,.made,.cred>div,.snd';document.addEventListener('pointermove',e=>{const n=e.target.closest&&e.target.closest(T);if(c&&c!==n){c.style.removeProperty('--rx');c.style.removeProperty('--ry');c.classList.remove('viva')}c=n;if(!c)return;const r=c.getBoundingClientRect(),k=Math.min(1,420/r.width);c.classList.add('viva');c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*16*k+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*13*k+'deg')},{passive:true})}
+// escenas 3D: se cargan aparte; sin ellas la página se lee igual
+import('./escenas.js').catch(()=>document.documentElement.classList.add('sin3d'));
 // puntero de luz
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){const g=$('#cursor-glow');let x=0,y=0,gx=0,gy=0,run=false;
-  const dark='#sidebar,.hoy,.prompt,#creditos,.pdf,.ref-hoy,#lb-overlay,.made>div:first-child';
+  const dark='#sidebar,#hero,.stage,.onda,#final,.hoy,.prompt,#creditos,.pdf,.ref-hoy,#lb-overlay,.made>div:first-child';
   function go(){gx+=(x-gx)*(still?1:.2);gy+=(y-gy)*(still?1:.2);g.style.transform=`translate(${gx}px,${gy}px)`;if(Math.abs(x-gx)+Math.abs(y-gy)>.3)requestAnimationFrame(go);else run=false}
   addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;const t=e.target;if(t.closest){g.className=(t.closest(dark)&&!t.closest('.hoy .tw')?'mode-dark':'mode-light')+(t.closest('a,button,summary')?' hot':'')}g.style.opacity=1;if(!run){run=true;requestAnimationFrame(go)}},{passive:true});document.documentElement.addEventListener('mouseleave',()=>g.style.opacity=0)}
